@@ -16,7 +16,7 @@ jobs:
       - name: Add this bucket and install
         shell: pwsh
         run: |
-          scoop bucket add pungme "$env:GITHUB_WORKSPACE"
+          scoop bucket add pungme "https://github.com/${{ github.repository }}"
           scoop install pungme/superagent
           $exe = Join-Path (scoop prefix superagent) 'SuperAgent.exe'
           if (-not (Test-Path $exe)) { throw "no $exe" }
