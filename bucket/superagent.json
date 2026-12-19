@@ -1,0 +1,26 @@
+{
+    "version": "2.1.34",
+    "description": "Desktop home for Claude Code, Codex and Antigravity coding agents (Windows beta, installer not code-signed).",
+    "homepage": "https://superagent.computer/",
+    "license": "MIT",
+    "url": "https://github.com/pungme/superagent-desktop/releases/download/v2.1.34/SuperAgent-Setup.exe#/dl.7z",
+    "hash": "6c8fd81eb6fb3d3040bcd4889c6874691ab48b87dbedadff64083502f9f47160",
+    "architecture": {
+        "64bit": {
+            "pre_install": "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\""
+        }
+    },
+    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\Uninstall SuperAgent.exe\" -Force -Recurse -ErrorAction SilentlyContinue",
+    "shortcuts": [
+        [
+            "SuperAgent.exe",
+            "SuperAgent"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/pungme/superagent-desktop"
+    },
+    "autoupdate": {
+        "url": "https://github.com/pungme/superagent-desktop/releases/download/v$version/SuperAgent-Setup.exe#/dl.7z"
+    }
+}

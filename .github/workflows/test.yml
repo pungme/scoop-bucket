@@ -1,0 +1,35 @@
+# Installs every manifest with Scoop on a real Windows runner and starts the app.
+name: Test
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          Join-Path (Resolve-Path ~).Path "scoop\shims" >> $env:GITHUB_PATH
+      - name: Add this bucket and install
+        shell: pwsh
+        run: |
+          scoop bucket add pungme "$env:GITHUB_WORKSPACE"
+          scoop install pungme/superagent
+          $exe = Join-Path (scoop prefix superagent) 'SuperAgent.exe'
+          if (-not (Test-Path $exe)) { throw "no $exe" }
+          (Get-Item $exe).VersionInfo | Format-List ProductVersion
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 25
+          if ($p.HasExited) { throw "exited with $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "started and stayed up"
+      - name: Checkver
+        shell: pwsh
+        run: |
+          & "$(scoop prefix scoop)\bin\checkver.ps1" -App superagent -Dir "$env:GITHUB_WORKSPACE\bucket"
+      - name: Uninstall
+        shell: pwsh
+        run: scoop uninstall superagent

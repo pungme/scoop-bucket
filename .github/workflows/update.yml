@@ -1,0 +1,26 @@
+# Moves bucket/superagent.json to the newest stable release (hash included). Every 6 hours.
+name: Update
+on:
+  schedule: [{ cron: "41 */6 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          Join-Path (Resolve-Path ~).Path "scoop\shims" >> $env:GITHUB_PATH
+      - name: Checkver and update
+        shell: pwsh
+        run: |
+          & "$(scoop prefix scoop)\bin\checkver.ps1" -App superagent -Dir "$env:GITHUB_WORKSPACE\bucket" -Update
+          git config user.name github-actions; git config user.email actions@github.com
+          git add bucket
+          $v = (Get-Content bucket\superagent.json | ConvertFrom-Json).version
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { git commit -m "superagent: Update to version $v"; git push } else { Write-Host "already at $v" }
